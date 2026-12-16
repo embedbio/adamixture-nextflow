@@ -1,0 +1,9 @@
+reports:
+  "*.ancestry.csv":
+    display: "Ancestry fractions per batch sample"
+  "*.png":
+    display: "Ancestry bar plot"
+  "*.snp_overlap.tsv":
+    display: "SNP overlap with the reference panel"
+  "*.in_ref_panel_dropped.txt":
+    display: "Batch samples dropped (already in the panel)"

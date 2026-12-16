@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/embedbio/adamixture-nextflow/main/nextflow_schema.json",
+  "title": "embedbio/adamixture-nextflow parameters",
+  "description": "Supervised ADAMIXTURE of a VCF/BCF against a reference panel",
+  "type": "object",
+  "$defs": {
+    "input_output": {
+      "title": "Input and output",
+      "type": "object",
+      "fa_icon": "fas fa-folder-open",
+      "required": [
+        "input",
+        "outdir"
+      ],
+      "properties": {
+        "input": {
+          "type": "string",
+          "description": "VCF or BCF with the samples to analyse",
+          "format": "file-path",
+          "help_text": "One file holding all samples: .bcf, .vcf or .vcf.gz. Filter low-confidence genotypes before running.",
+          "pattern": "^\\S+\\.(bcf|vcf|vcf\\.gz)$"
+        },
+        "outdir": {
+          "type": "string",
+          "description": "Folder for the results",
+          "format": "directory-path"
+        },
+        "run_name": {
+          "type": "string",
+          "description": "Prefix of the output files",
+          "help_text": "Default: the input file name without its extension.",
+          "pattern": "^[A-Za-z0-9._-]+$"
+        },
+        "samples": {
+          "type": "string",
+          "description": "Analyse only these samples: one ID per line",
+          "format": "file-path",
+          "help_text": "Default: every sample in the input."
+        }
+      }
+    },
+    "panel": {
+      "title": "Reference panel",
+      "type": "object",
+      "fa_icon": "fas fa-users",
+      "properties": {
+        "ref_panel": {
+          "type": "string",
+          "description": "Reference panel: PLINK prefix, or the path of its .bed",
+          "help_text": "The .bed, .bim and .fam must sit side by side."
+        },
+        "ref_pop": {
+          "type": "string",
+          "description": "Population label of each panel sample, one per line in .fam order",
+          "format": "file-path",
+          "help_text": "Default: <ref_panel>.pop"
+        },
+        "pruned_snps": {
+          "type": "string",
+          "description": "LD-pruned SNP list (.prune.in)",
+          "format": "file-path",
+          "help_text": "Default: every SNP in the panel. Set it if the panel is not already pruned."
+        },
+        "chrom_map": {
+          "type": "string",
+          "description": "CSV of old,new chromosome names, from the input's names to the panel's",
+          "format": "file-path",
+          "help_text": "A chr prefix is ignored when matching, so this is only needed when names really differ, e.g. NC_000001.11 to 1."
+        },
+        "plink_species": {
+          "type": "string",
+          "description": "Species, if not human",
+          "enum": [
+            "cow",
+            "dog",
+            "horse",
+            "mouse",
+            "rice",
+            "sheep"
+          ],
+          "help_text": "Default: human. For species not listed, see 'Other species' in the README."
+        },
+        "min_snp_overlap": {
+          "type": "number",
+          "default": 0.5,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Fail if a smaller fraction of the panel SNPs is in the input"
+        }
+      },
+      "required": [
+        "ref_panel"
+      ]
+    },
+    "adamixture": {
+      "title": "ADAMIXTURE",
+      "type": "object",
+      "fa_icon": "fas fa-chart-bar",
+      "properties": {
+        "seed": {
+          "type": "integer",
+          "default": 42,
+          "description": "Random seed"
+        },
+        "adamixture_args": {
+          "type": "string",
+          "description": "Extra arguments for adamixture-supervised",
+          "help_text": "For example: --algorithm adamem"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "#/$defs/input_output"
+    },
+    {
+      "$ref": "#/$defs/panel"
+    },
+    {
+      "$ref": "#/$defs/adamixture"
+    }
+  ]
+}
